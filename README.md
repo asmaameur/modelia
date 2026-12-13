@@ -7,8 +7,8 @@ It aims to let users upload a tabular dataset, explore it, train and compare
 supervised Machine Learning models, make predictions and understand the factors
 behind those predictions.
 
-> **Status:** early development. The project structure and environment are set up;
-> the features below are planned and will be added step by step.
+> **Status:** early development. Features are added step by step; see
+> *Implemented Features* below for what currently works.
 
 ## Planned Features
 
@@ -20,7 +20,20 @@ behind those predictions.
 - Explainable AI (feature importance, SHAP)
 - Predictions on new data
 
-The first example dataset is the [UCI Bank Marketing dataset](https://archive.ics.uci.edu/dataset/222/bank+marketing).
+## Implemented Features
+
+- **Dataset upload** (`pages/1_Upload_Dataset.py`, `modelia/data_loader.py`): upload a CSV file,
+  automatic separator detection (comma, semicolon, tab, `|`), validation with clear error
+  messages, dataset summary, preview, and detection of numerical and categorical columns.
+
+## Example Dataset
+
+`data/bank-full.csv` is the [UCI Bank Marketing dataset](https://archive.ics.uci.edu/dataset/222/bank+marketing)
+(45,211 rows, 17 columns): data from direct marketing phone campaigns of a Portuguese bank.
+The goal is to predict whether a client subscribes to a term deposit (column `y`).
+
+> Moro, S., Rita, P., & Cortez, P. (2014). *Bank Marketing* [Dataset]. UCI Machine Learning Repository.
+> https://doi.org/10.24432/C5K306 — licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Tech Stack
 
@@ -69,6 +82,12 @@ pip install -r requirements.txt
 
 ```bash
 streamlit run app.py
+```
+
+## Running the Tests
+
+```bash
+python -m pytest
 ```
 
 ## Author
