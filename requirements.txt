@@ -1,0 +1,26 @@
+# Modelia dependencies (tested with Python 3.13, 64-bit)
+
+# Data processing
+pandas==3.1.2
+numpy==2.5.5
+
+# Data visualization
+matplotlib==3.11.2
+seaborn==0.13.2
+plotly==7.2.0
+
+# Machine Learning
+scikit-learn==1.10.0
+xgboost==3.4.1
+
+# Explainable AI
+shap==0.54.1
+
+# Interface
+streamlit==1.68.0
+
+# Testing
+pytest==9.2.0
+
+# Notebooks
+jupyter==1.1.1
