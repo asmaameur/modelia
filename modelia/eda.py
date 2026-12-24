@@ -34,18 +34,25 @@ def missing_values_table(df: pd.DataFrame) -> pd.DataFrame:
     })
 
 
+def is_placeholder(values: pd.Series, placeholders=DEFAULT_PLACEHOLDERS) -> pd.Series:
+    """Return True for each value that is a placeholder text such as "unknown".
+
+    The comparison ignores upper/lower case and surrounding spaces.
+    """
+    placeholders = {text.lower() for text in placeholders}
+    cleaned = values.astype(str).str.strip().str.lower()
+    return cleaned.isin(placeholders)
+
+
 def hidden_missing_values(df: pd.DataFrame, placeholders=DEFAULT_PLACEHOLDERS) -> pd.DataFrame:
     """Count cells that contain a placeholder text such as "unknown".
 
     pandas does not see these cells as missing, but they carry no information.
-    The comparison ignores upper/lower case and surrounding spaces.
     Only columns that contain at least one placeholder are returned.
     """
-    placeholders = {text.lower() for text in placeholders}
     rows = []
     for column in get_column_types(df)["categorical"]:
-        cleaned = df[column].astype(str).str.strip().str.lower()
-        count = int(cleaned.isin(placeholders).sum())
+        count = int(is_placeholder(df[column], placeholders).sum())
         if count > 0:
             rows.append({
                 "column": column,
