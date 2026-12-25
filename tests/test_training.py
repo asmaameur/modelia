@@ -1,37 +1,12 @@
 """Tests for modelia/training.py."""
 
-import pandas as pd
 import pytest
 from sklearn.pipeline import Pipeline
 
-from modelia.data_loader import get_column_types
 from modelia.models import create_model
-from modelia.preprocessing import split_data
 from modelia.training import build_training_pipeline, load_model, save_model, train_model
 
-
-@pytest.fixture
-def prepared():
-    """A small "prepared" dictionary, like the one the Preprocessing page creates."""
-    df = pd.DataFrame({
-        "age": list(range(20, 80)),
-        "job": ["teacher", "nurse", "pilot"] * 20,
-        "y": ["no", "yes"] * 30,
-    })
-    X_train, X_test, y_train, y_test = split_data(df, "y")
-    column_types = get_column_types(X_train)
-    return {
-        "target": "y",
-        "problem_type": "classification",
-        "placeholder_option": "Keep as a category",
-        "scale": True,
-        "numerical_columns": column_types["numerical"],
-        "categorical_columns": column_types["categorical"],
-        "X_train": X_train,
-        "X_test": X_test,
-        "y_train": y_train,
-        "y_test": y_test,
-    }
+# The "prepared" fixture comes from tests/conftest.py
 
 
 def test_pipeline_has_preprocessing_then_model(prepared):

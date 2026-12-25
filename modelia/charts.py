@@ -17,6 +17,9 @@ CORRELATION_COLORSCALE = [
     [1.0, "#dc3c3d"],
 ]
 
+# Sequential scale for counts: light = few rows, dark = many rows.
+COUNT_COLORSCALE = [[0.0, "#cce3fd"], [1.0, "#0e3d7e"]]
+
 MAX_CATEGORIES = 20  # a bar chart with more bars than this becomes unreadable
 
 
@@ -95,6 +98,29 @@ def box_plot(df: pd.DataFrame, column: str) -> go.Figure:
         boxpoints="outliers",
     ))
     figure.update_layout(title=f"Spread of {column}", xaxis_title=column, showlegend=False)
+    return figure
+
+
+def confusion_matrix_heatmap(table: pd.DataFrame) -> go.Figure:
+    """Show a confusion matrix (from evaluation.confusion_matrix_table) as a grid.
+
+    Each cell shows its count. Darker = more rows.
+    """
+    figure = go.Figure(go.Heatmap(
+        z=table.values,
+        x=table.columns,
+        y=table.index,
+        colorscale=COUNT_COLORSCALE,
+        text=table.values,
+        texttemplate="%{text:,}",
+        hovertemplate="%{y} · %{x}: %{z:,} rows<extra></extra>",
+        showscale=False,  # the numbers are written in the cells
+    ))
+    figure.update_layout(
+        title="Confusion matrix (test set)",
+        yaxis_autorange="reversed",  # first class at the top, like a table
+        height=max(300, 90 * len(table) + 120),
+    )
     return figure
 
 

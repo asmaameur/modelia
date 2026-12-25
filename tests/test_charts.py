@@ -8,8 +8,15 @@ import pandas as pd
 import plotly.graph_objects as go
 import pytest
 
-from modelia.charts import bar_chart, box_plot, correlation_heatmap, histogram
+from modelia.charts import (
+    bar_chart,
+    box_plot,
+    confusion_matrix_heatmap,
+    correlation_heatmap,
+    histogram,
+)
 from modelia.eda import correlation_matrix
+from modelia.evaluation import confusion_matrix_table
 
 
 @pytest.fixture
@@ -63,6 +70,14 @@ def test_correlation_heatmap_uses_fixed_scale(sample_df):
     # the scale must always go from -1 to +1, so that 0 is always the middle color
     assert (heatmap.zmin, heatmap.zmax) == (-1, 1)
     assert heatmap.z[0][0] == 1.0  # age with itself
+
+
+def test_confusion_matrix_heatmap():
+    table = confusion_matrix_table(["no", "yes", "no"], ["no", "no", "no"])
+    heatmap = confusion_matrix_heatmap(table).data[0]
+    assert heatmap.type == "heatmap"
+    assert list(heatmap.y) == ["Real: no", "Real: yes"]
+    assert heatmap.z.tolist() == [[2, 0], [1, 0]]
 
 
 @pytest.mark.parametrize("chart_function", [histogram, bar_chart, box_plot])
