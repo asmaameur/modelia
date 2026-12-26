@@ -38,6 +38,30 @@ A **Home** page shows where you are in the workflow and what to do next.
 MAE, RMSE and R² for regression. Models are ranked by F1-score (classification) or
 R² (regression).
 
+## Screenshots
+
+Examples with the bank marketing dataset (see below).
+
+**Home:** the workflow and what to do next.
+
+![Home page with the workflow steps and their status](docs/screenshots/home.png)
+
+**Explore data:** distribution of a column.
+
+![Histogram of the age column](docs/screenshots/explore.png)
+
+**Evaluate models:** comparison of the models, overfitting warning and confusion matrix.
+
+![Model comparison table and confusion matrix of Gradient Boosting](docs/screenshots/evaluate.png)
+
+**Explain models:** what pushed one prediction toward "yes" (red) or "no" (blue), with SHAP.
+
+![SHAP contributions of each column for one client](docs/screenshots/explain.png)
+
+**Predict:** a form generated from a saved model, with the predicted class and probabilities.
+
+![Prediction form and its result](docs/screenshots/predict.png)
+
 ## How It Works
 
 The Streamlit pages only handle the interface. All the Machine Learning logic lives in
