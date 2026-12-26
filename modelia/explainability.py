@@ -140,7 +140,10 @@ def compute_shap_values(pipeline, X: pd.DataFrame, positive_class=None) -> dict:
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # SHAP prints technical warnings we do not need
-        explanation = shap.Explainer(model, background)(X_ready)
+        # check_additivity=False: scikit-learn trees compare numbers in float32, SHAP
+        # rounds slightly differently. A value lying exactly on a split can then go
+        # down the other branch, the totals differ a little and SHAP would crash.
+        explanation = shap.Explainer(model, background)(X_ready, check_additivity=False)
 
     values, base_values = explanation.values, explanation.base_values
     if values.ndim == 3:

@@ -146,6 +146,21 @@ def test_starting_point_plus_pushes_equals_model_output(signal_and_noise, model_
     assert reconstructed.to_numpy() == pytest.approx(expected, abs=1e-6)
 
 
+@pytest.mark.parametrize("model_name", ["Decision Tree", "Random Forest", "Gradient Boosting"])
+def test_shap_does_not_crash_when_a_value_lies_on_a_split(model_name):
+    # Found by the app smoke test: on this data a scaled "age" value lies exactly on a
+    # tree split, and SHAP's own additivity check used to raise an ExplainerError.
+    rng = np.random.default_rng(42)
+    age = rng.integers(20, 70, size=200)
+    job = rng.choice(["teacher", "nurse", "pilot"], size=200)
+    df = pd.DataFrame({"age": age, "job": job, "y": np.where((age > 45) | (job == "pilot"), "yes", "no")})
+    prepared = build_prepared(df, "y", "classification")
+
+    pipeline = train_model(prepared, model_name)["pipeline"]
+    result = compute_shap_values(pipeline, prepared["X_test"], positive_class="yes")
+    assert list(result["values"].columns) == ["age", "job"]
+
+
 def test_shap_for_regression(prepared_regression):
     pipeline = train_model(prepared_regression, "Linear Regression")["pipeline"]
     X = prepared_regression["X_test"]

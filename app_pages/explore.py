@@ -2,15 +2,13 @@ import streamlit as st
 
 from modelia import charts, eda
 from modelia.data_loader import get_column_types
+from modelia.session import get_dataset, show_missing_step
 
 st.title("Explore data")
 
-# The dataset is loaded on the Upload page and shared through session_state.
-if "dataset" not in st.session_state:
-    st.info("No dataset loaded yet. Upload a CSV file on the **Upload Dataset** page first.")
-    st.stop()
-
-df = st.session_state["dataset"]
+df = get_dataset()
+if df is None:
+    show_missing_step("No dataset loaded yet.", "app_pages/upload.py", "Upload a dataset", ":material/upload_file:")
 column_types = get_column_types(df)
 st.caption(
     f"Dataset: **{st.session_state['dataset_name']}** · {len(df):,} rows · "

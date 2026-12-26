@@ -8,7 +8,7 @@ from modelia.data_loader import (
     load_dataset,
 )
 
-st.title("Upload Dataset")
+st.title("Upload dataset")
 st.write("Upload a CSV file. The separator (comma, semicolon, tab or |) is detected automatically.")
 
 uploaded_file = st.file_uploader("Choose a CSV file", type=["csv"])
@@ -41,7 +41,7 @@ col4.metric("Memory", f"{summary['memory_mb']} MB")
 
 # ---------- Preview ----------
 st.subheader("Preview")
-st.dataframe(df.head(10))
+st.dataframe(df.head(10), alt="First 10 rows of the uploaded dataset")
 
 # ---------- Columns ----------
 st.subheader("Columns")
@@ -53,4 +53,8 @@ columns_table = pd.DataFrame({
     "Missing values": df.isna().sum().values,
     "Unique values": df.nunique().values,
 })
-st.dataframe(columns_table, hide_index=True)
+st.dataframe(
+    columns_table,
+    hide_index=True,
+    alt="Each column with its type, kind, missing values and unique values",
+)

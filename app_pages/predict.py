@@ -13,6 +13,7 @@ from modelia.prediction import (
     unseen_categories,
     validate_input,
 )
+from modelia.session import show_missing_step
 from modelia.training import load_model
 
 ONE_ROW = "One row (form)"
@@ -55,8 +56,10 @@ st.title("Predict")
 # ---------- Choose a saved model ----------
 paths = list_saved_models()
 if not paths:
-    st.info("No saved model yet. Train a model and click **Save models** on the **Train Models** page.")
-    st.stop()
+    show_missing_step(
+        "No saved model yet. Train a model, then click **Save models**.",
+        "app_pages/train.py", "Train models", ":material/model_training:",
+    )
 
 path = st.selectbox("Saved model", paths, format_func=describe_file, key="predict_model")
 saved = load_saved_model(str(path), path.stat().st_mtime)
@@ -128,6 +131,18 @@ else:
 
     show_unseen_warning(data, saved)
     results = predict(saved, data)
+
+    # Columns the model does not use (e.g. a client ID) can be kept in the results.
+    extra_columns = [column for column in new_rows.columns if column not in saved["feature_columns"]]
+    keep_columns = st.multiselect(
+        "Keep extra columns in the results",
+        extra_columns,
+        placeholder="For example an ID column",
+        key="predict_keep_columns",
+    )
+    if keep_columns:
+        # Both tables share the same row index, so the rows line up side by side.
+        results = pd.concat([new_rows[keep_columns], results], axis=1)
     st.success(f"{len(results):,} predictions made.")
     st.dataframe(results, alt=f"New rows with the predicted {saved['target']}")
     st.download_button(

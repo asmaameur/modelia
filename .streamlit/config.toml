@@ -1,0 +1,11 @@
+# Modelia theme: one brand blue for buttons, links and active elements.
+# [theme.light] and [theme.dark] keep the light/dark toggle in the app settings.
+# Contrast ratios were checked against the WCAG AA target (4.5:1).
+
+[theme.light]
+primaryColor = "#2370cd"  # white button text on it: 4.9:1
+linkColor = "#2370cd"     # on the white background: 4.9:1
+
+[theme.dark]
+primaryColor = "#2370cd"  # white button text on it: 4.9:1
+linkColor = "#338ced"     # lighter blue, readable on the dark background: 5.5:1

@@ -9,17 +9,16 @@ from modelia.preprocessing import (
     replace_placeholders,
     split_data,
 )
+from modelia.session import get_dataset, get_prepared_data, show_missing_step
 
 KEEP_PLACEHOLDERS = "Keep as a category"
 PLACEHOLDERS_AS_MISSING = "Treat as missing"
 
 st.title("Preprocessing")
 
-if "dataset" not in st.session_state:
-    st.info("No dataset loaded yet. Upload a CSV file on the **Upload Dataset** page first.")
-    st.stop()
-
-df = st.session_state["dataset"]
+df = get_dataset()
+if df is None:
+    show_missing_step("No dataset loaded yet.", "app_pages/upload.py", "Upload a dataset", ":material/upload_file:")
 
 # ---------- Settings ----------
 # The target is chosen outside the form so the suggested problem type
@@ -112,9 +111,8 @@ if submitted:
     }
 
 # ---------- Results ----------
-prepared = st.session_state.get("prepared_data")
-# Results prepared from a previously uploaded dataset are out of date.
-if prepared is None or prepared["dataset_file_id"] != st.session_state.get("dataset_file_id"):
+prepared = get_prepared_data()  # None if nothing prepared yet, or prepared from an older dataset
+if prepared is None:
     st.stop()
 
 st.success(

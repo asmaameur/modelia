@@ -2,15 +2,14 @@ import pandas as pd
 import streamlit as st
 
 from modelia.models import get_hyperparameters, get_model_names
+from modelia.session import get_prepared_data, get_trained_models, show_missing_step
 from modelia.training import save_model, train_model
 
 st.title("Train models")
 
-# The prepared data comes from the Preprocessing page.
-prepared = st.session_state.get("prepared_data")
-if prepared is None or prepared["dataset_file_id"] != st.session_state.get("dataset_file_id"):
-    st.info("Prepare the data on the **Preprocessing** page first.")
-    st.stop()
+prepared = get_prepared_data()
+if prepared is None:
+    show_missing_step("The data is not prepared yet.", "app_pages/preprocessing.py", "Prepare the data", ":material/tune:")
 
 problem_type = prepared["problem_type"]
 st.caption(
@@ -63,9 +62,8 @@ if st.button("Train", type="primary", icon=":material/model_training:", disabled
     st.session_state["trained_models"] = {"prepared": prepared, "results": results}
 
 # ---------- Results ----------
-trained_models = st.session_state.get("trained_models")
-# Models trained on an older preparation are out of date.
-if trained_models is None or trained_models["prepared"] is not prepared or not trained_models["results"]:
+trained_models = get_trained_models()  # None if nothing trained, or trained on older data
+if trained_models is None:
     st.stop()
 
 results = trained_models["results"]

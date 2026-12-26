@@ -11,21 +11,14 @@ from modelia.evaluation import (
     evaluate_model,
     get_positive_class,
 )
+from modelia.session import get_prepared_data, get_trained_models, show_missing_step
 
 st.title("Evaluate models")
 
-# The trained models come from the Train Models page.
-prepared = st.session_state.get("prepared_data")
-trained_models = st.session_state.get("trained_models")
-if (
-    prepared is None
-    or prepared["dataset_file_id"] != st.session_state.get("dataset_file_id")
-    or trained_models is None
-    or trained_models["prepared"] is not prepared
-    or not trained_models["results"]
-):
-    st.info("Train at least one model on the **Train Models** page first.")
-    st.stop()
+trained_models = get_trained_models()
+if trained_models is None:
+    show_missing_step("No trained models yet.", "app_pages/train.py", "Train models", ":material/model_training:")
+prepared = get_prepared_data()
 
 problem_type = prepared["problem_type"]
 main_score = MAIN_SCORE[problem_type]
