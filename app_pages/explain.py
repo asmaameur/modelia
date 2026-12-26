@@ -92,7 +92,7 @@ st.plotly_chart(
     ),
     alt=f"Average SHAP push of each column for {model_name}: {global_importance.iloc[0]['column']} pushes most",
 )
-st.caption(f"Calculated on {len(explained['X'])} random clients of the testing set.")
+st.caption(f"Calculated on {len(explained['X'])} random rows of the testing set.")
 
 # ---------- 3. SHAP: one prediction ----------
 st.subheader("Explain one prediction")

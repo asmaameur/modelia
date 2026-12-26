@@ -47,6 +47,19 @@ def replace_placeholders(df: pd.DataFrame, placeholders=DEFAULT_PLACEHOLDERS) ->
     return result
 
 
+def identifier_like_columns(df: pd.DataFrame, max_unique_share: float = 0.5) -> list:
+    """Text columns where most rows have a different value (e.g. a client code).
+
+    One-hot encoding would create one new column per value, and such a column
+    rarely helps a model to generalize: it is usually better to drop it.
+    """
+    categorical = get_column_types(df)["categorical"]
+    return [
+        column for column in categorical
+        if len(df) > 0 and df[column].nunique() / len(df) > max_unique_share
+    ]
+
+
 def split_data(
     df: pd.DataFrame,
     target: str,
@@ -82,6 +95,11 @@ def split_data(
 
     stratify = None
     if problem_type == "classification":
+        if y.nunique() < 2:
+            raise PreprocessingError(
+                f"The target '{target}' has only one value, so there is nothing to predict. "
+                "Choose another target column."
+            )
         smallest_class = y.value_counts().min()
         if smallest_class < 2:
             raise PreprocessingError(

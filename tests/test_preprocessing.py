@@ -12,6 +12,7 @@ from modelia.preprocessing import (
     PreprocessingError,
     build_preprocessor,
     detect_problem_type,
+    identifier_like_columns,
     replace_placeholders,
     split_data,
 )
@@ -104,6 +105,25 @@ def test_split_data_unknown_target_raises_error(classification_df):
 def test_split_data_regression_on_text_target_raises_error(classification_df):
     with pytest.raises(PreprocessingError, match="contains text"):
         split_data(classification_df, "y", problem_type="regression")
+
+
+def test_split_data_target_with_one_value_raises_error():
+    df = pd.DataFrame({"age": range(20), "y": ["no"] * 20})
+    with pytest.raises(PreprocessingError, match="only one value"):
+        split_data(df, "y", problem_type="classification")
+
+
+def test_identifier_like_columns():
+    df = pd.DataFrame({
+        "client": [f"C{i}" for i in range(10)],  # every value different -> ID-like
+        "job": ["teacher", "nurse"] * 5,         # 2 values -> a normal category
+        "age": range(10),                        # numbers are never flagged
+    })
+    assert identifier_like_columns(df) == ["client"]
+
+
+def test_bank_dataset_has_no_identifier_like_columns():
+    assert identifier_like_columns(load_dataset(BANK_DATASET)) == []
 
 
 def test_split_data_class_with_one_row_raises_error():

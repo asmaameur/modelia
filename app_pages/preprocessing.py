@@ -6,6 +6,7 @@ from modelia.preprocessing import (
     PreprocessingError,
     build_preprocessor,
     detect_problem_type,
+    identifier_like_columns,
     replace_placeholders,
     split_data,
 )
@@ -30,6 +31,15 @@ target = st.selectbox(
     key="prep_target",
 )
 suggested_type = detect_problem_type(df[target].dropna())
+
+id_columns = [column for column in identifier_like_columns(df) if column != target]
+if id_columns:
+    st.warning(
+        f"{', '.join(id_columns)}: almost every row has a different value, like an ID. "
+        "Each value would become a new column, which is slow and rarely helps the model. "
+        "Consider dropping them below.",
+        title="Columns that look like identifiers",
+    )
 
 # Inside a form, changing a setting does not rerun the page: everything is
 # applied at once when the user clicks the submit button.
@@ -98,6 +108,7 @@ if submitted:
         "target": target,
         "problem_type": problem_type,
         "dropped_columns": dropped_columns,
+        "rows_without_target": int(data[target].isna().sum()),
         "placeholder_option": placeholder_option,
         "scale": scale,
         "numerical_columns": column_types["numerical"],
@@ -130,6 +141,11 @@ col3.metric(
 
 if prepared["dropped_columns"]:
     st.caption("Dropped columns: " + ", ".join(prepared["dropped_columns"]))
+if prepared["rows_without_target"]:
+    st.caption(
+        f"{prepared['rows_without_target']:,} rows were removed because their target is empty: "
+        "a model cannot learn from them."
+    )
 
 if prepared["problem_type"] == "classification":
     st.subheader("Class balance")

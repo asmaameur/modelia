@@ -1,0 +1,7 @@
+# Extra tools for development, not needed to run the app.
+# Installs the app's dependencies first, then the extras:
+#   pip install -r requirements-dev.txt
+-r requirements.txt
+
+# Notebooks for experiments
+jupyter==1.1.1
