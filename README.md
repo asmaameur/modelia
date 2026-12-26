@@ -10,6 +10,9 @@ all from the browser, without writing code.
 It handles **supervised learning on tabular data**: classification (predict a category,
 such as yes/no) and regression (predict a number, such as a price).
 
+**Live demo:** [modelia.streamlit.app](https://modelia.streamlit.app/)
+(hosted on Streamlit Community Cloud; the app may take a moment to wake up).
+
 ## Features
 
 | Step | What you can do |
@@ -228,6 +231,8 @@ of the app and run the full workflow.
 - Tabular data and supervised learning only (classification and regression).
 - SHAP explanations are available for tree and linear models; for classification, only
   with two classes. K-Nearest Neighbors is explained with permutation importance only.
+- In the live demo, saved models are temporary: they disappear when the app restarts.
+  Train and save a model before using the Predict page.
 - Saved models are loaded with `joblib`, which can run code: only load model files that
   Modelia created.
 
