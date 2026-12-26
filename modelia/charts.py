@@ -17,6 +17,12 @@ CORRELATION_COLORSCALE = [
     [1.0, "#dc3c3d"],
 ]
 
+# Diverging colors for contributions: pushes the prediction up / down.
+PUSH_UP_COLOR = "#dc3c3d"
+PUSH_DOWN_COLOR = "#1757ac"
+
+MAX_COLUMNS_SHOWN = 15  # explanation charts show the most important columns only
+
 # Sequential scale for counts: light = few rows, dark = many rows.
 COUNT_COLORSCALE = [[0.0, "#cce3fd"], [1.0, "#0e3d7e"]]
 
@@ -120,6 +126,61 @@ def confusion_matrix_heatmap(table: pd.DataFrame) -> go.Figure:
         title="Confusion matrix (test set)",
         yaxis_autorange="reversed",  # first class at the top, like a table
         height=max(300, 90 * len(table) + 120),
+    )
+    return figure
+
+
+def importance_bar_chart(table: pd.DataFrame, value_column: str, title: str, x_title: str) -> go.Figure:
+    """Horizontal bars of column importance, most important on top.
+
+    table: one row per column, with a "column" column and a `value_column`.
+    """
+    shown = table.sort_values(value_column, ascending=False).head(MAX_COLUMNS_SHOWN)
+    figure = go.Figure(go.Bar(
+        x=shown[value_column],
+        y=shown["column"],
+        orientation="h",
+        marker_color=SERIES_COLOR,
+        hovertemplate="%{y}: %{x:.4f}<extra></extra>",
+    ))
+    figure.update_layout(
+        title=title,
+        xaxis_title=x_title,
+        yaxis_autorange="reversed",
+        barcornerradius=4,
+        height=max(300, 28 * len(shown) + 120),
+    )
+    return figure
+
+
+def contribution_chart(explanation: pd.DataFrame, max_columns: int = 10) -> go.Figure:
+    """Show how each column pushed one prediction up (red) or down (blue).
+
+    explanation: from explainability.explain_row (biggest pushes first).
+    The columns that are not shown are added together as "Other columns".
+    """
+    shown = explanation.head(max_columns)
+    labels = [f"{column} = {value}" for column, value in zip(shown["column"], shown["value"])]
+    contributions = list(shown["contribution"])
+
+    rest = explanation.iloc[max_columns:]
+    if not rest.empty:
+        labels.append(f"Other columns ({len(rest)})")
+        contributions.append(rest["contribution"].sum())
+
+    figure = go.Figure(go.Bar(
+        x=contributions,
+        y=labels,
+        orientation="h",
+        marker_color=[PUSH_UP_COLOR if value > 0 else PUSH_DOWN_COLOR for value in contributions],
+        hovertemplate="%{y}: %{x:+.3f}<extra></extra>",
+    ))
+    figure.update_layout(
+        title="What pushed this prediction",
+        xaxis_title="Push (← lower · higher →)",
+        yaxis_autorange="reversed",  # biggest push on top
+        barcornerradius=4,
+        height=max(300, 32 * len(labels) + 120),
     )
     return figure
 

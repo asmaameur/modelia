@@ -9,11 +9,15 @@ import plotly.graph_objects as go
 import pytest
 
 from modelia.charts import (
+    PUSH_DOWN_COLOR,
+    PUSH_UP_COLOR,
     bar_chart,
     box_plot,
     confusion_matrix_heatmap,
+    contribution_chart,
     correlation_heatmap,
     histogram,
+    importance_bar_chart,
 )
 from modelia.eda import correlation_matrix
 from modelia.evaluation import confusion_matrix_table
@@ -78,6 +82,25 @@ def test_confusion_matrix_heatmap():
     assert heatmap.type == "heatmap"
     assert list(heatmap.y) == ["Real: no", "Real: yes"]
     assert heatmap.z.tolist() == [[2, 0], [1, 0]]
+
+
+def test_importance_bar_chart_sorted_and_limited():
+    table = pd.DataFrame({"column": [f"c{i}" for i in range(20)], "importance": range(20)})
+    bars = importance_bar_chart(table, "importance", "Title", "Score drop").data[0]
+    assert len(bars.y) == 15                     # only the 15 most important
+    assert list(bars.y)[:2] == ["c19", "c18"]    # most important first
+
+
+def test_contribution_chart_colors_and_other_columns():
+    explanation = pd.DataFrame({
+        "column": ["poutcome", "month", "age", "job"],
+        "value": ["success", "may", 61, "nurse"],
+        "contribution": [1.5, -0.4, 0.2, 0.1],
+    })
+    bars = contribution_chart(explanation, max_columns=2).data[0]
+    assert list(bars.y) == ["poutcome = success", "month = may", "Other columns (2)"]
+    assert list(bars.x) == pytest.approx([1.5, -0.4, 0.3])  # 0.2 + 0.1 added together
+    assert list(bars.marker.color) == [PUSH_UP_COLOR, PUSH_DOWN_COLOR, PUSH_UP_COLOR]
 
 
 @pytest.mark.parametrize("chart_function", [histogram, bar_chart, box_plot])
