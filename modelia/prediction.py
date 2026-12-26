@@ -44,15 +44,18 @@ def input_fields(saved: dict) -> list:
     Each field: {"column", "kind": "number" or "category", "default", "options"}.
     The values come from the fitted pipeline: the training median (numbers),
     the most frequent value and the known categories (categories).
+    Whole-number columns get a whole-number default (60, not 60.0).
     """
     fields = {}
     steps = _fitted_steps(saved)
+    integer_columns = saved.get("integer_columns", [])  # missing in models saved before this was added
 
     if "numerical" in steps:
         transformer, columns = steps["numerical"]
         medians = transformer.named_steps["imputer"].statistics_
         for column, median in zip(columns, medians):
-            fields[column] = {"column": column, "kind": "number", "default": float(median), "options": None}
+            default = int(round(median)) if column in integer_columns else float(median)
+            fields[column] = {"column": column, "kind": "number", "default": default, "options": None}
 
     if "categorical" in steps:
         transformer, columns = steps["categorical"]

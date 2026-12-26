@@ -46,11 +46,22 @@ def test_input_fields_come_from_the_training_data(saved, prepared):
     assert list(fields) == ["age", "job"]  # same order as training
 
     assert fields["age"]["kind"] == "number"
-    assert fields["age"]["default"] == prepared["X_train"]["age"].median()
+    # age holds whole numbers, so the default is the median rounded to a whole number
+    assert saved["integer_columns"] == ["age"]
+    assert fields["age"]["default"] == round(prepared["X_train"]["age"].median())
+    assert isinstance(fields["age"]["default"], int)
 
     assert fields["job"]["kind"] == "category"
     assert fields["job"]["options"] == ["nurse", "pilot", "teacher"]
     assert fields["job"]["default"] == prepared["X_train"]["job"].mode()[0]
+
+
+def test_input_fields_for_a_model_saved_without_integer_columns(saved, prepared):
+    # Models saved before "integer_columns" existed still work, with decimal defaults
+    del saved["integer_columns"]
+    fields = {field["column"]: field for field in input_fields(saved)}
+    assert fields["age"]["default"] == prepared["X_train"]["age"].median()
+    assert isinstance(fields["age"]["default"], float)
 
 
 # ---------- validate_input ----------

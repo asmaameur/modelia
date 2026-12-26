@@ -75,8 +75,9 @@ def workflow_steps(state=None, saved_models: int = 0) -> list:
         step("upload", "Upload dataset", ":material/upload_file:",
              DONE if has_data else READY,
              state.get("dataset_name", "Load a CSV file") if has_data else "Load a CSV file"),
+        # Visits are not tracked: once the data is prepared, exploring counts as done
         step("explore", "Explore data", ":material/query_stats:",
-             READY if has_data else NOT_YET, "Statistics, missing values, charts"),
+             DONE if prepared else (READY if has_data else NOT_YET), "Statistics, missing values, charts"),
         step("preprocessing", "Preprocessing", ":material/tune:",
              DONE if prepared else (READY if has_data else NOT_YET),
              f"Target: {state['prepared_data']['target']}" if prepared else "Choose the target and split the data"),

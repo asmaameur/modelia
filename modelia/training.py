@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 import joblib
+import pandas as pd
 import sklearn
 from sklearn.pipeline import Pipeline
 
@@ -71,6 +72,11 @@ def save_model(trained: dict, prepared: dict, folder: Path = MODELS_FOLDER) -> P
         "target": prepared["target"],
         # The columns a new row must contain to get a prediction (Phase 8)
         "feature_columns": list(prepared["X_train"].columns),
+        # Columns of whole numbers (e.g. an age), so the Predict form shows 60, not 60.00
+        "integer_columns": [
+            column for column in prepared["X_train"].columns
+            if pd.api.types.is_integer_dtype(prepared["X_train"][column])
+        ],
         "placeholder_option": prepared["placeholder_option"],
         "trained_at": timestamp,
         # A saved model may not load with another scikit-learn version

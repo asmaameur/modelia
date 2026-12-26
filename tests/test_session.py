@@ -90,6 +90,7 @@ def test_steps_after_upload():
 
 def test_steps_when_everything_is_done():
     steps = workflow_steps(full_state(), saved_models=2)
+    assert statuses(steps)["Explore data"] == DONE  # the data is prepared: exploring is behind us
     assert statuses(steps)["Train models"] == DONE
     assert statuses(steps)["Evaluate models"] == READY
     assert statuses(steps)["Predict"] == READY
